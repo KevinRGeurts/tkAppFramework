@@ -48,6 +48,9 @@
     <Compile Include="sim_adapter.py">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="standard_uom_sys_adapter.py">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="tkApp.py" />
     <Compile Include="tkdatagridwidget.py">
       <SubType>Code</SubType>
