@@ -21,10 +21,12 @@ tkAppFramework is a Python library that facilitates the creation of a GUI applic
 1. matplotlib>=3.11.0: [GitHub](https://github.com/matplotlib/matplotlib), [PyPi](https://pypi.org/project/matplotlib/) 
 2. justhtml>=1.9.0: [GitHub](https://github.com/emilstenstrom/justhtml), [PyPi](https://pypi.org/project/justhtml/)
 3. markdown>=3.10.2: [GitHub](https://github.com/Python-Markdown/markdown), [PyPi](https://pypi.org/project/Markdown/)
-4. UserResponseCollector>=1.1.0: [GitHub](https://github.com/KevinRGeurts/UserResponseCollector), [PyPi](https://pypi.org/project/UserResponseCollector/)
+4. units-of-measurement>=1.4.0: [GitHub](https://github.com/duncanscott/units-of-measurement), [PyPi](https://pypi.org/project/units-of-measurement/)
+5. UserResponseCollector>=1.1.0: [GitHub](https://github.com/KevinRGeurts/UserResponseCollector), [PyPi](https://pypi.org/project/UserResponseCollector/)
 
 The `matplotlib` package is used by the `tkDataGridWidget` module, where it is used to display graphs of data in a data grid.
 The `markdown` and `justhtml` packages are used by the `HelpModel` class, which is the business logic for `tkHelpApp`.
+The `units-of-measurement` package is used by the `tkDataGridWidget` module for units of measurement services.
 The `UserResponseCollector` package is used by `tkSimulatorApp` to receive input requests from the simulator.
 
 ## Credit where credit is due
