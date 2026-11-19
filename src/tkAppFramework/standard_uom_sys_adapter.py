@@ -59,24 +59,30 @@ class StandardUoMSysAdapter(UoMSysAdapter):
 
         super().__init__(unit_sys=uom_sys)
 
-    def get_unit_ids_of_unit_group(self, unit_group_id):
+    def get_unit_ids_of_unit_group(self, unit_group_id, sort=True):
         """
         Get the unit IDs of the units in the unit group specified by unit_group_id.
         :param unit_group_id: The ID of the unit group (i.e. the unit['property']) to get the unit IDs of, as string
+        :param sort: Whether to sort (alphabetize) the list of unit IDs, as boolean
         :return: A list of unit IDs of the units in the specified unit group, as [string],
                  where each unit ID is of the form '<<units_property><units_unit>>'
         """
+        super().get_unit_ids_of_unit_group(unit_group_id, sort)
         # Get all the units for the specified unit group
         units_list = [u for u in self._unit_sys if u['property'] == unit_group_id]
         uid_list = [self.build_unit_id(u['property'], u['unit']) for u in units_list]
+        if sort:
+            uid_list.sort()
         return uid_list
 
-    def get_unit_names_for_unit(self, unit_id):
+    def get_unit_names_for_unit(self, unit_id, sort=True):
         """
         Get the unit names (synonyms) of the unit specified by unit_id.
-        :param unit_id: The ID of the unit to get the synonyms for, as string of format '<<units_property><units_unit>>'
+        :parameter unit_id: The ID of the unit to get the synonyms for, as string of format '<<units_property><units_unit>>'
+        :parameter sort: Whether to sort (alphabetize) the list of names, as boolean
         :return: A list of synonyms of the unit with the specified unit ID, as [strings]
         """
+        super().get_unit_names_for_unit(unit_id, sort)
         name_list = []
         unit = next(u for u in self._unit_sys if self.build_unit_id(u['property'], u['unit']) == unit_id)
         # Add the unit_id itself to the list of names
@@ -94,6 +100,8 @@ class StandardUoMSysAdapter(UoMSysAdapter):
         except KeyError:
             pass
         name_list.extend(usynonyms)
+        if sort:
+            name_list.sort()
         return name_list
 
     def convert(self, from_unit_id, to_unit_id, value):

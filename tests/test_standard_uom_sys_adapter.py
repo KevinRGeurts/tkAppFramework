@@ -33,14 +33,14 @@ class Test_StandardUoMSysAdapter(unittest.TestCase):
                    "<<length><point (printer's)>>", '<<length><quectometer>>', '<<length><quettameter>>', '<<length><rod>>',
                    '<<length><ronnameter>>', '<<length><rontometer>>', '<<length><terameter>>', '<<length><yard>>', '<<length><yoctometer>>',
                    '<<length><yottameter>>', '<<length><zeptometer>>', '<<length><zettameter>>', '<<length><furlong>>']
-        act_val = adapter.get_unit_ids_of_unit_group(unit_group_id)
+        act_val = adapter.get_unit_ids_of_unit_group(unit_group_id, sort=False)
         self.assertListEqual(exp_val, act_val)
 
     def test_get_unit_names_for_unit(self):
         adapter = StandardUoMSysAdapter()
         unit_id='<<length><foot>>'
         exp_val = ['foot', 'ft', 'feet']
-        act_val = adapter.get_unit_names_for_unit(unit_id)
+        act_val = adapter.get_unit_names_for_unit(unit_id, sort=False)
         self.assertListEqual(exp_val, act_val)
 
     def test_convert_not_temperature(self):

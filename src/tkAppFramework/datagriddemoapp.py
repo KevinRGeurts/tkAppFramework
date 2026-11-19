@@ -35,6 +35,7 @@ from tkAppFramework.tkdatagridwidget import DataGridDeleteRecordUpdateHint, Data
 from tkAppFramework.exceptions import tkDGElementTextInvalidEntryError
 from tkAppFramework.tkdgelementtextvalidators import tkDGTextElemValidator
 from tkAppFramework.uomsysadapter import UoMSysAdapter
+from tkAppFramework.standard_uom_sys_adapter import StandardUoMSysAdapter
 from tkAppFramework.datagridfigurewidget import ScatterPlotFieldsFigureTemplate, BarPlotFieldsFigureTemplate, BoxPlotFieldsFigureTemplate, HistogramPlotFieldsFigureTemplate
 
 
@@ -176,16 +177,16 @@ class DataGridDemotkViewManager(tkViewManager):
                                 FieldConfiguration('Compute Result', FieldType.BOOL, 'editable', None, None, None, None),
                                 FieldConfiguration('Base', FieldType.NUMBER, 'editable',
                                                    partial(tkDGTextElemValidator.validate_entry_is_float, min_value=0, max_value=1000),
-                                                   'gid_length', 'uid_meter', 'm'),
+                                                   'length', '<<length><meter>>', 'm'),
                                 FieldConfiguration('Multiply by', FieldType.LIST, 'editable', None, None, None, ''),
-                                FieldConfiguration('Result', FieldType.NUMBER, 'read_only', None, 'gid_length', 'uid_meter', 'm'),
+                                FieldConfiguration('Result', FieldType.NUMBER, 'read_only', None, 'length', '<<length><meter>>', 'm'),
                                 FieldConfiguration('Comment', FieldType.TEXT, 'editable',
                                                    partial(tkDGTextElemValidator.validate_entry_is_string, min_length=0, max_length=15),
                                                    None, None, '')]
         _user_abilities = DataGridUserAbilities(can_insert_field=False, can_delete_field=False, can_insert_record=True,
                                                can_delete_record=True)
         self._dg = tkDataGridWidget(self, title='Demo Data Grid', fields_config=field_configurations, num_records=5,
-                                    log_level = logging.INFO, uom_adapter=DemoUoMSysAdapter(),
+                                    log_level = logging.INFO, uom_adapter=StandardUoMSysAdapter(included_systems=['SI','Imperial'], exclusion_list=True),
                                     user_abilities=_user_abilities, fields_are_cols = True)
         # Attach self as an observer of the subject demo widget
         self._dg.attach(self)

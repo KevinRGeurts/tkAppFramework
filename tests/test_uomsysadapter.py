@@ -17,11 +17,13 @@ class Test_UoMSysAdapter(unittest.TestCase):
 
     def test_get_unit_ids_of_unit_group(self):
         adapter = UoMSysAdapter('System of Units Object')
-        self.assertRaises(NotImplementedError, adapter.get_unit_ids_of_unit_group, 'unit group id')
+        self.assertRaises(AssertionError, adapter.get_unit_ids_of_unit_group, None)
+        self.assertRaises(AssertionError, adapter.get_unit_ids_of_unit_group, 'unit group id', None)
 
     def test_get_unit_names_for_unit(self):
         adapter = UoMSysAdapter('System of Units Object')
-        self.assertRaises(NotImplementedError, adapter.get_unit_names_for_unit, 'unit id')
+        self.assertRaises(AssertionError, adapter.get_unit_names_for_unit, None)
+        self.assertRaises(AssertionError, adapter.get_unit_names_for_unit, 'unit id', None)
 
     def test_convert(self):
         adapter = UoMSysAdapter('System of Units Object')

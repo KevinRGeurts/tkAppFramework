@@ -70,10 +70,19 @@ class tkUnitSelectDlg(simpledialog.Dialog):
         :return: widget that should have initial focus
         This is an override of the base class method, and is called by the Dialog.__init__ method.
         """
+        frame = tk.Frame(self)
+        frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=5)
+        
         # Create a Listbox for selecting from a list of units
         self._units_item_data = []
-        self._lb_units = tk.Listbox(master)
-        self._lb_units.pack()
+        self._lb_units = tk.Listbox(frame)
+        self._lb_units.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        # Create a vertical Scrollbar and associate it with _lb_units
+        self._scrollbar_vert = ttk.Scrollbar(frame, command=self._lb_units.yview)
+        self._scrollbar_vert.pack(side=tk.RIGHT, fill=tk.Y)
+        self._lb_units['yscrollcommand'] = self._scrollbar_vert.set
+
         # Fill the ListBox child widget with unit names from the unit group
         self._populate_unit_list()
         return self._lb_units
@@ -108,5 +117,6 @@ class tkUnitSelectDlg(simpledialog.Dialog):
                     initial_unit_selection = i
                 i += 1
         self._lb_units.selection_set(initial_unit_selection)
+        self._lb_units.see(initial_unit_selection) # Scroll the listbox to make the initial selection visible
         self.update_idletasks()
         return None

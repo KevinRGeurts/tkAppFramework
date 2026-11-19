@@ -62,34 +62,34 @@ class tkBuildFigureDlg(tkModalDialog):
         This is an override of the base class method, and is called by the Dialog.__init__ method.
         """
         # Create an entry field for the type of figure to build
-        self._lbl_figure_type = ttk.Label(master, text="Figure Type:")
-        self._lbl_figure_type.pack()
-        self._ent_figure_type = tk.Entry(master)
-        self._ent_figure_type.pack()
+        self._lbl_figure_type = ttk.Label(self, text="Figure Type:")
+        self._lbl_figure_type.pack(fill=tk.X, expand=True, anchor=tk.S, padx=5)
+        self._ent_figure_type = tk.Entry(self)
+        self._ent_figure_type.pack(fill=tk.X, expand=True, anchor=tk.N, padx=5)
         self._value_figure_type=tk.StringVar()
         self._value_figure_type.set(self._dlg_input['fig_types'][0])
         self._ent_figure_type['textvariable']=self._value_figure_type
         # Create an entry field for the x_field of the figure to build
-        self._lbl_x_field = ttk.Label(master, text="X-Axis Field Name:")
-        self._lbl_x_field.pack()
-        self._ent_x_field = tk.Entry(master)
-        self._ent_x_field.pack()
+        self._lbl_x_field = ttk.Label(self, text="X-Axis Field Name:")
+        self._lbl_x_field.pack(fill=tk.X, expand=True, anchor=tk.S, padx=5)
+        self._ent_x_field = tk.Entry(self)
+        self._ent_x_field.pack(fill=tk.X, expand=True, anchor=tk.N, padx=5)
         self._value_x_field=tk.StringVar()
         self._value_x_field.set(self._dlg_input['x_fields'][0])
         self._ent_x_field['textvariable']=self._value_x_field
         # Create an entry field for the y_fields of the figure to build
-        self._lbl_y_fields = ttk.Label(master, text="Y-Axis Field Name(s):")
-        self._lbl_y_fields.pack()
-        self._ent_y_fields = tk.Entry(master)
-        self._ent_y_fields.pack()
+        self._lbl_y_fields = ttk.Label(self, text="Y-Axis Field Name(s):")
+        self._lbl_y_fields.pack(fill=tk.X, expand=True, anchor=tk.S, padx=5)
+        self._ent_y_fields = tk.Entry(self)
+        self._ent_y_fields.pack(fill=tk.X, expand=True, anchor=tk.N, padx=5)
         self._value_y_fields=tk.StringVar()
         self._value_y_fields.set(self._dlg_input['y_fields'][0])
         self._ent_y_fields['textvariable']=self._value_y_fields
         # Create an entry field for the symbol(s) / color(s) of the figure to build
-        self._lbl_symbol_color = ttk.Label(master, text="Symbol(s) / Color(s):")
-        self._lbl_symbol_color.pack()
-        self._ent_symbol_color = tk.Entry(master)
-        self._ent_symbol_color.pack()
+        self._lbl_symbol_color = ttk.Label(self, text="Symbol(s) / Color(s):")
+        self._lbl_symbol_color.pack(fill=tk.X, expand=True, anchor=tk.S, padx=5)
+        self._ent_symbol_color = tk.Entry(self)
+        self._ent_symbol_color.pack(fill=tk.X, expand=True, anchor=tk.N, padx=5)
         self._value_symbol_color=tk.StringVar()
         self._value_symbol_color.set('bo-')
         self._ent_symbol_color['textvariable']=self._value_symbol_color
