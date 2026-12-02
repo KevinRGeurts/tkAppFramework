@@ -179,7 +179,7 @@ class DemotkApp(tkAppFramework.tkApp.tkApp):
     """
     def __init__(self, parent):
         help_file_path = sysconfig.get_path('data') + '\\Help\\tkAppFramework\\HelpFile.txt'
-        info = tkAppFramework.tkApp.AppAboutInfo(name='Demo Application', version='0.1', copyright='2025', author='John Q. Public',
+        info = tkAppFramework.tkApp.AppAboutInfo(name='Demo Application', version='0.2', copyright='2025', author='John Q. Public',
                                                  license='MIT License', source='GitHub', help_file=help_file_path)
         super().__init__(parent, title="Demo Application", app_info=info, file_types=[('Text file', '*.txt')])
 

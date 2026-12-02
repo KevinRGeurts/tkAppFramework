@@ -4,25 +4,28 @@ build-backend = "pdm.backend"
 
 [tool.pdm.build]
 includes = ["src/tkAppFramework/*.py"]
-source-includes = ["tests/", "src/tkAppFramework/Documentation/Developer_Documentation.txt", "src/tkAppFramework/Documentation/uml_class_diagram.pptx", "src/tkAppFramework/Documentation/*.png","src/tkAppFramework/Help/*", "src/tkAppFramework/tkAppFramework.sln", "src/tkAppFramework/tkAppFramework.pyproj"]
+source-includes = ["tests/", "src/tkAppFramework/Documentation/Developer_Documentation.txt", "src/tkAppFramework/Documentation/uml_class_diagram.pptx", "src/tkAppFramework/Documentation/*.png","src/tkAppFramework/Help/*", "src/tkAppFramework/tkAppFramework.sln", "src/tkAppFramework/tkAppFramework.pyproj",
+"src/tkAppFramework/Configuration/*"]
 
 [tool.pdm.build.wheel-data]
-# Recursively install all files from Help/ to the $prefix/data directory,
+# Recursively install all files from Help/ and Configuration/ to the $prefix/data directory,
 # while preserving the directory structure (thanks to relative-to).
 # We make the destination paths relative to "."
 # to preserve the exact same directory structure in the destination:
 # Help/help_1.txt -> $prefix/Help/help_1.txt
 # data = [{path = "src/tkAppFramework/Help/**/*", relative-to = "."}]
-data = [{path = "src/tkAppFramework/Help/**/*", relative-to = "src/tkAppFramework/"}]
+data = [{path = "src/tkAppFramework/Help/**/*", relative-to = "src/tkAppFramework/"},
+		{path = "src/tkAppFramework/Configuration/**/*", relative-to = "src/tkAppFramework/"}]
 
 [project]
 name = "tkAppFramework"
-version = "0.9.5"
+version = "0.9.6"
 dependencies = [
 	"matplotlib>=3.11.0",
 	"justhtml>=1.9.0",
 	"markdown>=3.10.2",
-	"UserResponseCollector>=1.1.0"
+	"UserResponseCollector>=1.1.0",
+	"units-of-measurement>=1.4.0"
 ]
 authors = [
   { name="Kevin R. Geurts", email="kevin.r.geurts@gmail.com" },
@@ -42,7 +45,7 @@ classifiers = [
 ]
 license = "MIT"
 license-files = ["LICEN[CS]E*"]
-keywords = ["query", "GUI", "desktop", "framework", "simulator", "tkinter", "help", "MVC"]
+keywords = ["query", "GUI", "desktop", "framework", "simulator", "tkinter", "help", "MVC", "data grid"]
 
 [project.urls]
 Homepage = "https://github.com/KevinRGeurts/tkAppFramework"
