@@ -861,9 +861,9 @@ class tkDGElementFieldHeader(tkDGElement):
             # Display the unit selection dialog
             # Note: First master is the canvas, second master is the tkDataGridWidget
             dgw = self._element_widget.master.master
-            tkUnitSelectDlg(dgw, uom_adapter=dgw.uomAdapter, quantity_name=self._raw_state,
-                            unit_group_id=self._field_config.fieldUnitGroup, initial_unit_id=self._field_config.fieldUnitID,
-                            initial_unit_name=self._field_config.fieldUnitName, apply_callback=self.set_units)
+            _dlg_input={'uom_adapter':dgw.uomAdapter, 'quantity_name': self._raw_state, 'unit_group_id': self._field_config.fieldUnitGroup,
+                       'initial_unit_id':self._field_config.fieldUnitID, 'initial_unit_name':self._field_config.fieldUnitName}
+            tkUnitSelectDlg(dgw, dlg_input=_dlg_input, apply_callback=self.set_units)
             # Note: If dialog is "Okayed" then apply_callback will have been called to set units.
         return None
 

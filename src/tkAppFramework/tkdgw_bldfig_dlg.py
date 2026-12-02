@@ -43,11 +43,6 @@ class tkBuildFigureDlg(tkModalDialog):
         :parameter apply_callback: A callable that will be used to build the figure template, as callable
             Note: Should be: tkDataGridWidget._add_graph(dlg_output)
         """
-        assert(isinstance(dlg_input, dict))
-        self._dlg_input = dlg_input
-        assert(callable(apply_callback))
-        self._apply_callback = apply_callback
-        
         # Call super classes' __init__
         dialog_title = 'Build Data Grid Figure'
         help_file_path = sysconfig.get_path('data') + '\\Help\\tkAppFramework\\BuildFigureDialog_HelpFile.md'

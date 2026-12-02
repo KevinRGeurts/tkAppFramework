@@ -172,7 +172,7 @@ class tkModalDialog(simpledialog.Dialog):
     def apply(self):
         """
         Process the input obtained from the dialog.
-        This method is an override of the base class method and is called automatically to process the input by
+        This method is an override of the base class method and is called automatically to process the user's input by
         tkinter.simpledialog.Dialog.ok(...).
         """
         dlg_output = self._get_dialog_output_dict()
