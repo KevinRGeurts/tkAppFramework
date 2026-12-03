@@ -47,7 +47,24 @@ class tkBuildFigureDlg(tkModalDialog):
         dialog_title = 'Build Data Grid Figure'
         help_file_path = sysconfig.get_path('data') + '\\Help\\tkAppFramework\\BuildFigureDialog_HelpFile.md'
         super().__init__(parent, title = dialog_title, help_file = help_file_path,
-                         dlg_input=self._dlg_input, apply_callback=self._apply_callback, log_level = logging.INFO)
+                         dlg_input=dlg_input, apply_callback=apply_callback, log_level = logging.INFO)
+
+    def _validate_dlg_input_dict(self, dlg_input={}):
+        """
+        Validate the dialog input dictionary. Assert if there are any issues.
+        :parameter dlg_input: A dictionary of input parameters for the dialog, default is empty dict
+        :return: None
+        """
+        super()._validate_dlg_input_dict(dlg_input)
+        assert(isinstance(dlg_input['fig_types'], list))
+        assert(all(isinstance(ft, str) for ft in dlg_input['fig_types']))
+        assert(isinstance(dlg_input['x_fields'], list) or isinstance(dlg_input['x_fields'], str))
+        if isinstance(dlg_input['x_fields'], list):
+            assert(all(isinstance(xf, str) for xf in dlg_input['x_fields']))
+        assert(isinstance(dlg_input['y_fields'], list) or isinstance(dlg_input['y_fields'], str))
+        if isinstance(dlg_input['y_fields'], list):
+            assert(all(isinstance(yf, str) for yf in dlg_input['y_fields']))
+        return None
 
     def body(self, master):
         """

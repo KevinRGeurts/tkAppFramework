@@ -42,24 +42,23 @@ class tkUnitSelectDlg(tkModalDialog):
             'initial_unit_id': The ID of the unit that should be initially selected, as Any or None
             'initial_unit_name': The name of the unit that should be initially selected, as string (could be '')
         """
-        assert(isinstance(dlg_input, dict))
-        if dlg_input['uom_adapter'] is not None:
-            assert(isinstance(dlg_input['uom_adapter'], UoMSysAdapter))
-        self._uom = dlg_input['uom_adapter']
-        assert(isinstance(dlg_input['quantity_name'], str))
-        self._quantity_name = dlg_input['quantity_name']
-        self._group_id = dlg_input['unit_group_id']
-        self._init_unit_id = dlg_input['initial_unit_id']
-        self._selected_unit_id = self._init_unit_id
-        assert(isinstance(dlg_input['initial_unit_name'], str))
-        self._init_unit_name = dlg_input['initial_unit_name']
-        self._selected_unit_name = self._init_unit_name
-
-        # Call super classes' __init__
-        dialog_title = 'Select units for ' + self._quantity_name
+        assert(isinstance(dlg_input['quantity_name'],str))
+        dialog_title = 'Select units for ' + dlg_input['quantity_name']
         help_file_path = sysconfig.get_path('data') + '\\Help\\tkAppFramework\\UnitSelectDialog_HelpFile.md'
         super().__init__(parent, title = dialog_title, help_file = help_file_path,
                          dlg_input=dlg_input, apply_callback=apply_callback, log_level = logging.INFO)
+
+    def _validate_dlg_input_dict(self, dlg_input={}):
+        """
+        Validate the dialog input dictionary. Assert if there are any issues.
+        :parameter dlg_input: A dictionary of input parameters for the dialog, default is empty dict
+        :return: None
+        """
+        super()._validate_dlg_input_dict(dlg_input)
+        assert(isinstance(dlg_input['uom_adapter'], UoMSysAdapter))
+        assert(isinstance(dlg_input['quantity_name'], str))
+        assert(isinstance(dlg_input['initial_unit_name'], str))
+        return None
 
     def body(self, master):
         """
@@ -97,10 +96,8 @@ class tkUnitSelectDlg(tkModalDialog):
         #   'selected_unit_name': The name of the unit selected by the user, as string
         dlg_output = {}
         current_selection = self._lb_units.curselection()[0]
-        self._selected_unit_id = self._units_item_data[current_selection]
-        self._selected_unit_name = self._lb_units.get(current_selection)
-        dlg_output['selected_unit_id'] = self._selected_unit_id
-        dlg_output['selected_unit_name'] = self._selected_unit_name
+        dlg_output['selected_unit_id'] = self._units_item_data[current_selection]
+        dlg_output['selected_unit_name'] = self._lb_units.get(current_selection)
         return dlg_output
 
     def apply(self):
@@ -119,16 +116,16 @@ class tkUnitSelectDlg(tkModalDialog):
         :return: None
         """
         # Get the list of unit IDs for the unit group
-        unit_ids = self._uom.get_unit_ids_of_unit_group(self._group_id)
+        unit_ids = self._dlg_input['uom_adapter'].get_unit_ids_of_unit_group(self._dlg_input['unit_group_id'])
         # Iterate the list of unit IDs and populate both the list of selections and the list of item data
         initial_unit_selection = -1
         i = 0
         for uid in unit_ids:
-            unit_names = self._uom.get_unit_names_for_unit(uid)
+            unit_names = self._dlg_input['uom_adapter'].get_unit_names_for_unit(uid)
             for un in unit_names:
                 self._units_item_data.append(uid)
                 self._lb_units.insert(tk.END, un)
-                if un == self._init_unit_name:
+                if un == self._dlg_input['initial_unit_name']:
                     initial_unit_selection = i
                 i += 1
         self._lb_units.selection_set(initial_unit_selection)

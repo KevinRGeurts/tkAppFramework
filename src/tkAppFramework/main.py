@@ -43,7 +43,6 @@ import tkAppFramework.tkApp
 import tkAppFramework.tkModalDialog
 from tkAppFramework.sim_adapter import SimulatorAdapter
 from tkAppFramework.datagriddemoapp import DataGridDemotkApp
-from tkAppFramework.tkdatagridwidget import tkDataGridWidget
 from UserResponseCollector.UserQueryCommand import askForFloat, askForMenuSelection, UserQueryCommandMenu
 import UserResponseCollector.UserQueryReceiver
 

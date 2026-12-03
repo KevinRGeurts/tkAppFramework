@@ -39,6 +39,9 @@ from tkAppFramework.standard_uom_sys_adapter import StandardUoMSysAdapter
 from tkAppFramework.datagridfigurewidget import ScatterPlotFieldsFigureTemplate, BarPlotFieldsFigureTemplate, BoxPlotFieldsFigureTemplate, HistogramPlotFieldsFigureTemplate
 
 
+# Note that DemoUoMSystem and DemoUoMSysAdapter are just examples of how a UoMSysAdapter might be implemented for a specific unit system.
+# They are not actually used by any of the other classes in this module, which instead use StandardUoMSysAdapter to provide a more comprehensive units-of-measurement system for the demo application.
+
 class DemoUoMSystem:
     """
     A demo units of measurement system class, used in the datagrid demo application to demonstrate how a

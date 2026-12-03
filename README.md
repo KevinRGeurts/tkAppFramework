@@ -4,15 +4,16 @@ Source code: [GitHub](https://github.com/KevinRGeurts/tkAppFramework)
 ---
 tkAppFramework is a Python library that facilitates the creation of a GUI application using tkinter. It provides:
 
-1. a base application class (tkApp)
-2. a base view manager class (tkViewManager)
-3. a base data and business logic class (Model)
-4. a base class so that GUI widgets managed by the view manager can act as observed subjects (Subject) in the Observer design pattern
-5. an application class (tkHelpApp) launched to display help content (.txt, .html, or .md) when a tkApp's Help | View Help... menu item is selected
-6. a dialog class (tkAppAboutDialog) launched to display application "about" information when a tkApp's Help | About... menu item is selected
-7. a simulator application class (tkSimulatorApp) that can be used by any "simulator" (see requirements below) by implementing a SimulatorAdapter child class
-8. a reusable tkXHTMLViewerWidget when can be embedded as a child widget of any tkViewManager child class, and used to display HTML formatted text
-9. a reusable tkDataGridWidget that can be used to display data in a grid format, with the ability to edit the data in the grid, and to display graphs of the data in the grid 
+1.  a base application class (tkApp)
+2.  a base view manager class (tkViewManager)
+3.  a base data and business logic class (Model)
+4.  a base class so that GUI widgets managed by the view manager can act as observed subjects (Subject) in the Observer design pattern
+5.  an application class (tkHelpApp) launched to display help content (.txt, .html, or .md) when a tkApp's Help | View Help... menu item is selected
+6.  a dialog class (tkAppAboutDialog) launched to display application "about" information when a tkApp's Help | About... menu item is selected
+7.  a simulator application class (tkSimulatorApp) that can be used by any "simulator" (see requirements below) by implementing a SimulatorAdapter child class
+8.  a reusable tkXHTMLViewerWidget when can be embedded as a child widget of any tkViewManager child class, and used to display HTML formatted text
+9.  a reusable tkDataGridWidget that can be used to display data in a grid format, with the ability to edit the data in the grid, and to display graphs of the data in the grid
+10. a base modal dialog class (tkModalDialog) that can be used to create modal dialogs for any tkAppFramework application 
 
 ![Demo Application Example](./src/tkAppFramework/Documentation/demo_application.png)
 
@@ -664,112 +665,9 @@ from tkAppFramework.tkdatagridwidget import DataGridDeleteRecordUpdateHint, Data
 from tkAppFramework.exceptions import tkDGElementTextInvalidEntryError
 from tkAppFramework.tkdgelementtextvalidators import tkDGTextElemValidator
 from tkAppFramework.uomsysadapter import UoMSysAdapter
+from tkAppFramework.standard_uom_sys_adapter import StandardUoMSysAdapter
 from tkAppFramework.datagridfigurewidget import ScatterPlotFieldsFigureTemplate, BarPlotFieldsFigureTemplate
-
-
-class DemoUoMSystem:
-    """
-    A demo units of measurement system class, used in the datagrid demo application to demonstrate how a
-    UoMSysAdapter might be implemented for a specific unit system and how it might be used in the
-    datagrid containing application.
-    """
-    def get_units_for_group(self, group_id):
-        unit_list = []
-        match group_id:
-            case 'gid_length':
-                unit_list = ['uid_meter', 'uid_foot', 'uid_inch']
-        return unit_list
-
-    def get_base_unit(self, group_id):
-        base_unit_id = None
-        match group_id:
-            case 'gid_length':
-                base_unit_id = 'uid_meter'
-        return base_unit_id
-
-    def get_unit_names(self, unit_id):
-        name_list = []
-        match unit_id:
-            case 'uid_meter':
-                name_list = ['m', 'meter', 'metre']
-            case 'uid_foot':
-                name_list = ['ft', 'foot']
-            case 'uid_inch':
-                name_list = ['in', 'inch']
-        return name_list
-
-    def unit_conversion(self, value, from_unit, to_unit):
-        ret_val = 0.0
-        # First, convert value to base units. In this example, we will use meter as the base unit for length.
-        match from_unit:
-            case 'uid_meter':
-                ret_val = value
-            case 'uid_foot':
-                ret_val = value * 0.3048
-            case 'uid_inch':
-                ret_val = value * 0.3048 / 12.0
-        # Second, convert value from base units to desired units.
-        match to_unit:
-            case 'uid_meter':
-                ret_val = ret_val
-            case 'uid_foot':
-                ret_val = ret_val / 0.3048
-            case 'uid_inch':
-                ret_val = ret_val / 0.3048 * 12.0
-        return ret_val
-
-
-class DemoUoMSysAdapter(UoMSysAdapter):
-    """
-    A concrete implementation of UoMSysAdapter for the datagrid demo application.
-    This is just an example of how a UoMSysAdapter might be implemented for a specific unit system,
-    and how it might be used in the datagrid containing application.
-    """
-    def __init__(self):
-        uom_sys = DemoUoMSystem()
-        super().__init__(unit_sys=uom_sys)
-
-    def get_unit_ids_of_unit_group(self, unit_group_id):
-        """
-        Get the unit IDs of the units in the unit group specified by unit_group_id.
-        :param unit_group_id: The ID of the unit group to get the unit IDs of, as Any
-        :return: A list of unit IDs of the units in the specified unit group, as [Any]
-        """
-        uid_list = self._unit_sys.get_units_for_group(unit_group_id)
-        return uid_list
-
-    def get_unit_names_for_unit(self, unit_id):
-        """
-        Get the unit names (synonyms) of the unit specified by unit_id.
-        :param unit_id: The ID of the unit to get the synonyms for, as Any
-        :return: A list of synonyms of the unit with the specified unit ID, as [strings]
-        """
-        name_list = self._unit_sys.get_unit_names(unit_id)
-        return name_list
-
-    def convert(self, from_unit_id, to_unit_id, value):
-        """
-        Convert value from the unit specified by from_unit_id to the unit specified by to_unit_id.
-        :parameter from_unit_id: The ID of the unit to convert from, as Any
-        :parameter to_unit_id: The ID of the unit to convert to, as UnitID Any
-        :parameter value: The value to convert, as float.
-        :return: The converted value, as float. 
-        """
-        ret_val = self._unit_sys.unit_conversion(value, from_unit_id, to_unit_id)
-        return ret_val
-
-    def get_base_unit_id_for_unit_group(self, unit_group_id):
-        """
-        Get the unit ID of the "base" unit in the unit group specified by unit_group_id.
-        Note: The "base" unit is uniquely defined by paticular Units of Measurement System (UoMSys)
-              for each unit group. Collectively for all unit groups, base units are the set of units
-              used "internally" by the application/model so that calculations are done consistently and
-              correctly. 
-        :param unit_group_id: The ID of the unit group to get the base unit ID of, as Any
-        :return: The base unit ID of the specified unit group, as [Any]
-        """
-        ret_val = self._unit_sys.get_base_unit(unit_group_id)
-        return ret_val
+from tkAppFramework.datagridfigurewidget import ScatterPlotFieldsFigureTemplate, BarPlotFieldsFigureTemplate, BoxPlotFieldsFigureTemplate, HistogramPlotFieldsFigureTemplate
 
 
 class DataGridDemoModel(Model):
@@ -805,16 +703,16 @@ class DataGridDemotkViewManager(tkViewManager):
                                 FieldConfiguration('Compute Result', FieldType.BOOL, 'editable', None, None, None, None),
                                 FieldConfiguration('Base', FieldType.NUMBER, 'editable',
                                                    partial(tkDGTextElemValidator.validate_entry_is_float, min_value=0, max_value=1000),
-                                                   'gid_length', 'uid_meter', 'm'),
+                                                   'length', '<<length><meter>>', 'm'),
                                 FieldConfiguration('Multiply by', FieldType.LIST, 'editable', None, None, None, ''),
-                                FieldConfiguration('Result', FieldType.NUMBER, 'read_only', None, 'gid_length', 'uid_meter', 'm'),
+                                FieldConfiguration('Result', FieldType.NUMBER, 'read_only', None, 'length', '<<length><meter>>', 'm'),
                                 FieldConfiguration('Comment', FieldType.TEXT, 'editable',
                                                    partial(tkDGTextElemValidator.validate_entry_is_string, min_length=0, max_length=15),
                                                    None, None, '')]
         _user_abilities = DataGridUserAbilities(can_insert_field=False, can_delete_field=False, can_insert_record=True,
                                                can_delete_record=True)
         self._dg = tkDataGridWidget(self, title='Demo Data Grid', fields_config=field_configurations, num_records=5,
-                                    log_level = logging.INFO, uom_adapter=DemoUoMSysAdapter(),
+                                    log_level = logging.INFO, uom_adapter=StandardUoMSysAdapter(included_systems=['SI','Imperial'], exclusion_list=True,
                                     user_abilities=_user_abilities)
         # Attach self as an observer of the subject demo widget
         self._dg.attach(self)
@@ -844,6 +742,12 @@ class DataGridDemotkViewManager(tkViewManager):
         ft = BarPlotFieldsFigureTemplate(x_label='Record Index', y_label='Y-Value', x_field='Record Index',
                                              y_fields=['Base', 'Result'], colors=['b', 'r'])
         self._dg.register_figure_template('Bar: Base and Result vs Record Index', ft)
+        # Create box plot figure template
+        ft = BoxPlotFieldsFigureTemplate(y_label='Y-Value', y_fields=['Base', 'Result'])
+        self._dg.register_figure_template('Box: Base and Result', ft)
+        # Create histogram plot figure template
+        ft = HistogramPlotFieldsFigureTemplate(y_label='Count', y_field='Result')
+        self._dg.register_figure_template('Histogram: Result', ft)
         return None
 
     def _initialize_one_record(self, index):
@@ -943,7 +847,7 @@ class DataGridDemotkApp(tkAppFramework.tkApp.tkApp):
     """
     def __init__(self, parent):
         help_file_path = sysconfig.get_path('data') + '\\Help\\tkAppFramework\\HelpFile.txt'
-        info = tkAppFramework.tkApp.AppAboutInfo(name='DataGrid Demo Application', version='0.1', copyright='2026', author='John Q. Public',
+        info = tkAppFramework.tkApp.AppAboutInfo(name='DataGrid Demo Application', version='0.2', copyright='2026', author='John Q. Public',
                                                  license='MIT License', source='GitHub', help_file=help_file_path)
         super().__init__(parent, title="DataGrid Demo Application", app_info=info, file_types=[('Text file', '*.txt')])
 

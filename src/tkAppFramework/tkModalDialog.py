@@ -5,8 +5,9 @@ Concrete implementation child classes must:
     (1) Implement the body(...) method to create the widgets of the dialog.
     (2) Implement the _get_dialog_output_dict(...) method to return a dictionary of output results for the dialog, which will be passed to the apply callback.
 Concrete implementation child classes may:
-    (3) Override the validate(...) method to add custom validation logic for the dialog data.
-    (4) Override the buttonbox(...) method to create a different set of buttons for the dialog, if desired.
+    (3) Extend the _validate_dlg_input_dict(...) method to add custom validation logic for the dialog input dictionary.
+    (4) Override the validate(...) method to add custom validation logic for the dialog data.
+    (5) Override the buttonbox(...) method to create a different set of buttons for the dialog, if desired.
         The default buttonbox(...) method creates "OK", "Cancel", and "Help" buttons.
 
 Exported Classes:
@@ -67,9 +68,11 @@ class tkModalDialog(simpledialog.Dialog):
         (1) Implement the body(...) method to create the widgets of the dialog.
         (2) Implement the _get_dialog_output_dict(...) method to return a dictionary of output results for the dialog, which will be passed to the apply callback.
     Concrete implementation child classes may:
-        (3) Override the validate(...) method to add custom validation logic for the dialog data.
-        (4) Override the buttonbox(...) method to create a different set of buttons for the dialog, if desired.
+        (3) Extend the _validate_dlg_input_dict(...) method to add custom validation logic for the dialog input dictionary.
+        (4) Override the validate(...) method to add custom validation logic for the dialog data.
+        (5) Override the buttonbox(...) method to create a different set of buttons for the dialog, if desired.
             The default buttonbox(...) method creates "OK", "Cancel", and "Help" buttons.
+
     """
     def __init__(self, parent, title = '', help_file = '', dlg_input={}, apply_callback=None, log_level = logging.INFO) -> None:
         """
@@ -84,11 +87,13 @@ class tkModalDialog(simpledialog.Dialog):
         self._title = title
         assert(isinstance(help_file, str))
         self._help_file = help_file
-        assert(isinstance(dlg_input, dict))
-        self._dlg_input = dlg_input
         if apply_callback is not None:
             assert(callable(apply_callback))
         self._apply_callback = apply_callback
+
+        # Validate the dialog input dictionary
+        self._validate_dlg_input_dict(dlg_input)
+        self._dlg_input = dlg_input
         
         # Process running the HelpApp
         self._help_process = None
@@ -109,6 +114,19 @@ class tkModalDialog(simpledialog.Dialog):
             self._help_process.join() # So that we wait for the process to terminate before closing it.
             self._help_process.close()
         super().destroy()
+
+    # Initialization hooks
+
+    def _validate_dlg_input_dict(self, dlg_input={}):
+        """
+        Validate the dialog input dictionary. Assert if there are any issues.
+        Concrete implementation child classes may extend this method to add custom validation logic for the dialog input dictionary.
+        :parameter dlg_input: A dictionary of input parameters for the dialog, default is empty dict
+        :return: None
+        """
+        # Implement validation logic here
+        assert(isinstance(dlg_input, dict))
+        return None
 
     # Construction hooks
 
