@@ -2396,7 +2396,12 @@ class tkDataGridWidget(Subject, Observer, ttk.Labelframe):
         self._create_new_record(index+1)
         # Fourth, regenerate the element separator lines.
         self._draw_element_separator_lines()
-        # Fifth, notify observers that a row has been added.
+        # Fifth, reset the scrollregion for the canvas, since the canvas has changed size.
+        scroll_height = f"{(self._num_records+1)*self._row_h + (self._num_records+2)*self._sep_w}i"
+        num_fields = len(self._fields_config)
+        scroll_width = f"{num_fields*self._col_w + (num_fields+1)*self._sep_w}i"
+        self._dg_canvas.configure(scrollregion=('0i','0i',scroll_width,scroll_height))
+        # Sixth, notify observers that a row has been added.
         self.notify([DataGridAddRecordUpdateHint(new_record_index=index+1)])
         return None
 

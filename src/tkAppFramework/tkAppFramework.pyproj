@@ -71,6 +71,10 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="tk_app_about_dlg.py" />
+    <Compile Include="uomexpapp.py" />
+    <Compile Include="uomexpmodel.py" />
+    <Compile Include="uomexpviewmgr.py" />
+    <Compile Include="uomexpwidget.py" />
     <Compile Include="uomsysadapter.py">
       <SubType>Code</SubType>
     </Compile>

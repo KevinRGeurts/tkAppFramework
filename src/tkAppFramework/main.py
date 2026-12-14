@@ -43,8 +43,11 @@ import tkAppFramework.tkApp
 import tkAppFramework.tkModalDialog
 from tkAppFramework.sim_adapter import SimulatorAdapter
 from tkAppFramework.datagriddemoapp import DataGridDemotkApp
+from tkAppFramework.uomexpapp import UoMExplorerApp  
 from UserResponseCollector.UserQueryCommand import askForFloat, askForMenuSelection, UserQueryCommandMenu
 import UserResponseCollector.UserQueryReceiver
+
+from uomexpapp import UoMExplorerApp
 
 
 class DemoModel(Model):
@@ -298,7 +301,7 @@ if __name__ == '__main__':
     # Since the global UserQueryReceiver is a tkUserQueryReceiver, we have to construct a local one for the console
     receiver = UserResponseCollector.UserQueryReceiver.ConsoleUserQueryReceiver()
     command = UserQueryCommandMenu(receiver,
-                                   'Which demo do you want to launch?', {'d':'Demo tkApp', 's':'Simulator app', 'g':'DataGrid app', 'b':'Debug a case'})
+                                   'Which demo do you want to launch?', {'d':'Demo tkApp', 's':'Simulator app', 'g':'DataGrid app', 'u':'UoM Explorer app', 'b':'Debug a case'})
     response = command.Execute()
 
     match response:
@@ -328,6 +331,14 @@ if __name__ == '__main__':
 
             root = tk.Tk()
             dgapp = DataGridDemotkApp(root)
+            dgapp.mainloop()
+
+        case 'u':
+
+            # UoMExplorerApp
+
+            root = tk.Tk()
+            dgapp = UoMExplorerApp(root)
             dgapp.mainloop()
 
         case 'b':

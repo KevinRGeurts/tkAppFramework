@@ -58,6 +58,23 @@ class StandardUoMSysAdapter(UoMSysAdapter):
                         uom_sys.remove(u)
 
         super().__init__(unit_sys=uom_sys)
+        
+    def get_available_unit_group_ids(self, sort=True):
+        """
+        Return the list of unit group IDs available in the adapted Units of Measurement (UoM) System.
+        :param sort: Whether to sort the list of unit group IDs, as boolean
+            Note: (1) If True, and unit group  IDs are strings, the returned list should be alphabetized by the child implementation.
+                  (2) If True, and unit group IDs are not strings, the returned list may be sorted by the child implementation in a way that is appropriate for the type of unit IDs
+        :return: A list of the unit group IDs available in the adapted Units of Measurement (UoM) System, as [string]          
+        """
+        withdups = [u['property'] for u in self._unit_sys]
+        nodups = []
+        for ugid in withdups:
+            if ugid not in nodups:
+                nodups.append(ugid)
+        if sort:
+            nodups.sort()
+        return nodups
 
     def get_unit_ids_of_unit_group(self, unit_group_id, sort=True):
         """

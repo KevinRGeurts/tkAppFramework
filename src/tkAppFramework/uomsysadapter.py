@@ -8,6 +8,8 @@ Concrete implementation child classes of UoMSysAdapter must:
     (2) Extend get_unit_names_for_unit(...), and should call super.get_unit_names_for_unit() first.
     (3) Implement convert(...)
     (4) Implement get_base_unit_id_for_unit_group(...)
+Concrete implementation child classes should:
+    (1) Implement get_available_unit_group_ids(...)    
 
 Exported Classes:
     UoMSysAdapter -- A class that follows the Adapter design patter to adapt a Units of Measurement System (UoMSys) to a common
@@ -36,12 +38,26 @@ class UoMSysAdapter(object):
         (2) Extend get_unit_names_for_unit(...), and should call super.get_unit_names_for_unit() first.
         (3) Implement convert(...)
         (4) Implement get_base_unit_id_for_unit_group(...)
+    Concrete implementation child classes should:
+        (1) Implement get_available_unit_group_ids(...)
     """
     def __init__(self, unit_sys=None):
         """
         :parameter unit_sys: The Units of Measurement System (UoMSys) to adapt to the expected interface.
         """
         self._unit_sys = unit_sys
+        
+    def get_available_unit_group_ids(self, sort=True):
+        """
+        Return the list of unit group IDs available in the adapted Units of Measurement (UoM) System.
+        :param sort: Whether to sort the list of unit group IDs, as boolean
+            Note: (1) If True, and unit group  IDs are strings, the returned list should be alphabetized by the child implementation.
+                  (2) If True, and unit group IDs are not strings, the returned list may be sorted by the child implementation in a way that is appropriate for the type of unit IDs
+        :return: A list of unit group IDs available in the adapted Units of Measurement (UoM) System, as [Any]               
+        """
+        # Implement this method to return a list of the unit group ids available in the adapted Units of Measurement (UoM) System.
+        raise NotImplementedError    
+        return []
 
     def get_unit_ids_of_unit_group(self, unit_group_id, sort=True):
         """
