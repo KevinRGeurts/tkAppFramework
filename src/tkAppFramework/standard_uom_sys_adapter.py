@@ -28,14 +28,17 @@ class StandardUoMSysAdapter(UoMSysAdapter):
     Given the comprehensive nature of the PyPi units-of-measurement package, this adapter is expected to be useful
     for most applications that require Units of Measurement System (UoMSys) functionality.
     """
-    def __init__(self, included_systems=[], exclusion_list = False):
+    def __init__(self, included_systems=[], exclusion_list_file = None):
         """
         :parameter included_systems: A list of the unit systems to include in the UoMSysAdapter, as [string].
             Notes: (1) If included_systems is empty, then all unit systems in the PyPi units-of-measurement package will be included.
+                       Otherwise, a list of unit system IDs (e.g., ['SI', 'Metric']) must be provided in the included_systems list,
+                       and only those unit systems will be included in the UoMSysAdapter. As [Any]
                    (2) The PyPi units-of-measurement package includes the following unit systems: ['SI', 'Metric', 'Imperial', 'CGS', 'Nautical', 'Astronomical', 'Atomic/Natural', 'IEC', 'Information', 'Ancient Roman', 'other']
-        :parameter exclusion_list: A boolean indicating whether to exclude units in the excluded_units_list.csv file, as bool
+        :parameter exclusion_list_file:  CSV file containing the list of units to exclude, as file-like object
         """
         uom_sys = load()
+        super().__init__(unit_sys=uom_sys)
 
         # Filter out any units that are not in the included_systems list, if included_systems is not empty.
         assert(isinstance(included_systems, list))
@@ -43,21 +46,16 @@ class StandardUoMSysAdapter(UoMSysAdapter):
             for usys in included_systems:
                 if usys not in ['SI', 'Metric', 'Imperial', 'CGS', 'Nautical', 'Astronomical', 'Atomic/Natural', 'IEC', 'Information', 'Ancient Roman', 'other']:
                     raise ValueError(f"Invalid unit system '{usys}' specified in included_systems list.")
-            uom_sys = [u for u in uom_sys if u['system'] in included_systems]
+            self._unit_sys = [u for u in self._unit_sys if u['system'] in included_systems]
 
-        if exclusion_list:
-            exc_list_path = sysconfig.get_path('data') + '\\Configuration\\tkAppFramework\\excluded_units_list.csv'
-            with open(exc_list_path, 'r') as f:
+        if exclusion_list_file:
+            with exclusion_list_file as f:
                 exc_list = [line.strip() for line in f.readlines()]
                 for exc_unit in exc_list:
-                    exc_unit = exc_unit.split(',')
-                    units_property = exc_unit[0]
-                    units_unit = exc_unit[1]
-                    to_remove = [u for u in uom_sys if (u['property']==units_property) and (u['unit']==units_unit)]
+                    (units_property, units_unit) = self.parse_unit_id(exc_unit)
+                    to_remove = [u for u in self._unit_sys if (u['property']==units_property) and (u['unit']==units_unit)]
                     for u in to_remove:
-                        uom_sys.remove(u)
-
-        super().__init__(unit_sys=uom_sys)
+                        self._unit_sys.remove(u)        
         
     def get_available_unit_group_ids(self, sort=True):
         """

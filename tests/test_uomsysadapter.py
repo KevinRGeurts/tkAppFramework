@@ -14,6 +14,11 @@ class Test_UoMSysAdapter(unittest.TestCase):
     def test_init(self):
         adapter = UoMSysAdapter('System of Units Object')
         self.assertEqual('System of Units Object', adapter._unit_sys)
+        self.assertRaises(AssertionError, UoMSysAdapter, 'System of Units Object', included_systems='not a list')
+
+    def test_get_available_unit_group_ids(self):
+        adapter = UoMSysAdapter('System of Units Object')
+        self.assertRaises(NotImplementedError, adapter.get_available_unit_group_ids, 'unit group id')
 
     def test_get_unit_ids_of_unit_group(self):
         adapter = UoMSysAdapter('System of Units Object')

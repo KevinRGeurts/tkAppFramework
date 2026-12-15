@@ -41,10 +41,16 @@ class UoMSysAdapter(object):
     Concrete implementation child classes should:
         (1) Implement get_available_unit_group_ids(...)
     """
-    def __init__(self, unit_sys=None):
+    def __init__(self, unit_sys=None, included_systems=[], exclusion_list_file = None):
         """
         :parameter unit_sys: The Units of Measurement System (UoMSys) to adapt to the expected interface.
+        :parameter included_systems: A list of the unit systems to include in the UoMSysAdapter, as [Any].
+            Notes: (1) If included_systems is empty, then all unit systems in unit_sys will be included.
+                       Otherwise, a list of unit system IDs (e.g., ['SI', 'Metric']) must be provided in the included_systems list,
+                       and only those unit systems will be included in the UoMSysAdapter.
+        :parameter exclusion_list_file:  CSV file containing the list of units to exclude, as file-like object
         """
+        assert(isinstance(included_systems, list))
         self._unit_sys = unit_sys
         
     def get_available_unit_group_ids(self, sort=True):

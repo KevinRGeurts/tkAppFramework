@@ -39,33 +39,35 @@ class UoMExplorerWidget(tkDataGridWidget):
         self._uom2exp = uom_adapter
         # Build fields for the tkDataGridWidget
         field_configurations = [FieldConfiguration('Excluded?', FieldType.BOOL, 'editable', None, None, None, ''),
-                                FieldConfiguration('Unit Group ID', FieldType.TEXT, 'read_only', None, None, None, ''),
                                 FieldConfiguration('Unit ID', FieldType.TEXT, 'read_only', None, None, None, ''),
                                 FieldConfiguration('Unit Names', FieldType.TEXT, 'read_only', None, None, None, '')]        
         _user_abilities = DataGridUserAbilities(can_insert_field=False, can_delete_field=False, can_insert_record=False,
                                                can_delete_record=False)
         super().__init__(parent, title='UoM Data Grid', fields_config=field_configurations, num_records=0,
                                     log_level = log_level, user_abilities=_user_abilities)
-        
-        self._initialize_data_grid()
 
-    def _initialize_data_grid(self):
+    def populate_data_grid(self, unit_group_id, excluded_list=[]):
         """
-        Initialize the datagrid with information about the available unit ids in the Units of Measurement (UoM) System.
+        Populate the datagrid with information about the available unit ids for the specified unit group in the Units of Measurement (UoM) System.
+        :parameter unit_group_id: The unit group ID to populate the datagrid with, as Any
+            Note: (1) The unit_group_id must support str().
+        :parameter excluded_list: A list of unit IDs that are excluded, as [Any]
         :return None:
         """
         # Show a wait cursor, since this is a long-ish operation.
         self.winfo_toplevel().config(cursor='watch')
         self.winfo_toplevel().update()
 
+        self._deleteAllRecords()
+
         reci = -1
-        for unitgrpid in self._uom2exp.get_available_unit_group_ids():
-            for unitid in self._uom2exp.get_unit_ids_of_unit_group(unitgrpid):
-                self._insertRecordAfter(reci)
-                reci+= 1
-                self.set_grid_element_value('Unit Group ID', reci, unitgrpid)
-                self.set_grid_element_value('Unit ID', reci, unitid)
-                self.set_grid_element_value('Unit Names', reci, ', '.join(self._uom2exp.get_unit_names_for_unit(unitid)))
+        for unitid in self._uom2exp.get_unit_ids_of_unit_group(unit_group_id):
+            self._insertRecordAfter(reci)
+            reci+= 1
+            self.set_grid_element_value('Unit ID', reci, str(unitid))
+            self.set_grid_element_value('Unit Names', reci, ', '.join(self._uom2exp.get_unit_names_for_unit(unitid)))
+            if unitid in excluded_list:
+                self.set_grid_element_value('Excluded?', reci, True)
 
         # Put the cursor back to normal.
         self.winfo_toplevel().config(cursor='')

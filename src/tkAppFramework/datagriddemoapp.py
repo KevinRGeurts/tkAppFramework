@@ -188,9 +188,11 @@ class DataGridDemotkViewManager(tkViewManager):
                                                    None, None, '')]
         _user_abilities = DataGridUserAbilities(can_insert_field=False, can_delete_field=False, can_insert_record=True,
                                                can_delete_record=True)
-        self._dg = tkDataGridWidget(self, title='Demo Data Grid', fields_config=field_configurations, num_records=5,
-                                    log_level = logging.INFO, uom_adapter=StandardUoMSysAdapter(included_systems=['SI','Imperial'], exclusion_list=True),
-                                    user_abilities=_user_abilities, fields_are_cols = True)
+        exc_list_path = sysconfig.get_path('data') + '\\Configuration\\tkAppFramework\\excluded_units_list.csv'
+        with open(exc_list_path, 'r') as f:
+            self._dg = tkDataGridWidget(self, title='Demo Data Grid', fields_config=field_configurations, num_records=5,
+                                        log_level = logging.INFO, uom_adapter=StandardUoMSysAdapter(included_systems=['SI','Imperial'], exclusion_list_file=f),
+                                        user_abilities=_user_abilities, fields_are_cols = True)
         # Attach self as an observer of the subject demo widget
         self._dg.attach(self)
         # Register a handler function for updates from the subject datagrid widget

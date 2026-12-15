@@ -5,6 +5,7 @@ This module provides unit tests for StandardUoMSysAdapter class.
 
 # Standard imports
 import unittest
+import io
 
 # Local imports
 from tkAppFramework.standard_uom_sys_adapter import StandardUoMSysAdapter
@@ -17,10 +18,12 @@ class Test_StandardUoMSysAdapter(unittest.TestCase):
 
     def test_init_bad_included_system(self):
         with self.assertRaises(ValueError):
-            adapter = StandardUoMSysAdapter(included_systems=['SI', 'InvalidSystem'], exclusion_list=False)
+            adapter = StandardUoMSysAdapter(included_systems=['SI', 'InvalidSystem'])
 
     def test_get_unit_ids_of_unit_group(self):
-        adapter = StandardUoMSysAdapter(included_systems=['SI', 'Imperial'], exclusion_list=True)
+        csv_content = '<<length><attometer>>\n<<length><chain>>'
+        f = io.StringIO(csv_content)
+        adapter = StandardUoMSysAdapter(included_systems=['SI', 'Imperial'], exclusion_list_file=f)
         # Note: Standard exclusion list is '<<length><attometer>>', '<<length><chain>>'
         unit_group_id = 'length'
         exp_val = ['<<length><centimeter>>', '<<length><data mile>>',

@@ -18,6 +18,7 @@ import tkinter as tk
 from tkinter import ttk
 from functools import partial
 from tkinter.messagebox import askokcancel
+from typing import Self
 
 # 3rd party package imports (e.g., from PyPi)
 
@@ -47,19 +48,68 @@ class UoMExplorerViewManager(tkViewManager):
         Sets up and registers the child widgets of the UoMExplorerViewManager widget.
         :return None:
         """
-        if self._dg is not None:
-            self._dg._deleteAllRecords()
-            self._dg.destroy()
-            self._dg = None
-        
+
+        # TODO: Turn the unit group selection Labelframe, Listbox, and Scrallbar into a separate widget class that is-a Subject.
+
+        # Create a LabelFrame for the unit group selection Listbox
+        self._lf_ugrps = ttk.Labelframe(self, text='Select Unit Group')
+        self._lf_ugrps.grid(column=0, row=0, sticky='NWES') # Grid-2
+        self.columnconfigure(0, weight=1) # Grid-2
+        self.rowconfigure(0, weight=1) # Grid-2
+            
+        # Create a Listbox for selecting from a list of unit group IDs
+        self._ugrp_item_data = []
+        self._lb_ugrps = tk.Listbox(self._lf_ugrps)
+        self._lb_ugrps.grid(column=0, row=0, sticky='NWES') # Grid-2
+        self._lf_ugrps.columnconfigure(0, weight=1) # Grid-2
+        self._lf_ugrps.rowconfigure(0, weight=1) # Grid-2
+        self._lb_ugrps.bind('<<ListboxSelect>>', lambda e: self._on_unit_group_selection(self._lb_ugrps.curselection()))
+
+        # Create a vertical Scrollbar and associate it with _lb_ugrps
+        self._scrollbar_vert = ttk.Scrollbar(self, command=self._lb_ugrps.yview)
+        self._scrollbar_vert.grid(column=1, row=0, sticky='NWES') # Grid-2
+        self._lb_ugrps['yscrollcommand'] = self._scrollbar_vert.set
+
+        # Fill the ListBox child widget with unit names from the unit group
+        self._populate_ugrp_list()
+
         _uom_adapter = self.getModel().UoMSystem
         self._dg = UoMExplorerWidget(self, uom_adapter=_uom_adapter)
         self.register_subject(self._dg, self.handle_data_grid_widget_update)
         self._dg.attach(self)
-        self._dg.grid(column=0, row=0, sticky='NWES') # Grid-2
-        self.columnconfigure(0, weight=1) # Grid-2
+        self._dg.grid(column=2, row=0, sticky='NWES') # Grid-2
+        self.columnconfigure(2, weight=1) # Grid-2
         self.rowconfigure(0, weight=1) # Grid-2
 
+        # Force selection of first unit group ID in the listbox.
+        self._lb_ugrps.selection_set(0)
+        # Populate the datagrid with information about the available unit ids for the first unit group in the Units of Measurement (UoM) System.
+        self._on_unit_group_selection(self._lb_ugrps.curselection())
+
+        return None
+
+    def _on_unit_group_selection(self, selection):
+        """
+        Handle the selection of a unit group ID from the Listbox.
+        :parameter selection: The indices of the selected unit group ID in the Listbox, as tuple of ints
+        :return None:
+        """
+        model = self.getModel()
+        excluded_units = model.ExcludedUnits
+        selected_unit_group_id = self._ugrp_item_data[selection[0]]
+        self._dg.populate_data_grid(selected_unit_group_id, excluded_list=excluded_units)
+        return None
+
+    def _populate_ugrp_list(self):
+        """
+        Fill the ListBox child widget with unit group IDs from the UoMSystem.
+        :return: None
+        """
+        uom_adapter = self.getModel().UoMSystem
+        unit_group_ids = uom_adapter.get_available_unit_group_ids(sort=True)
+        for ugrp_id in unit_group_ids:
+            self._lb_ugrps.insert(tk.END, ugrp_id)
+            self._ugrp_item_data.append(ugrp_id)
         return None
 
     def handle_model_update(self):
@@ -71,19 +121,8 @@ class UoMExplorerViewManager(tkViewManager):
         self.winfo_toplevel().config(cursor='watch')
         self.winfo_toplevel().update()
 
-        model = self.getModel()
-
         # We will assume that what happened is that the model has an updated unit exclusion list, and we need to update the UoMExplorerWidget to reflect that.
-        # First, clear the 'Excluded?' column in the UoMExplorerWidget.
-        for reci in range(self._dg.num_records):
-            self._dg.set_grid_element_value('Excluded?', reci, False)
-        # Second, get the list of excluded units from the model, and set the 'Excluded?' column in the UoMExplorerWidget for those units.
-        excluded_list = model.ExcludedUnits
-        for eu in excluded_list:
-            reci = self._dg.get_units_record_index(self._dg.build_unit_id(eu[0], eu[1]))
-            if reci is not None:
-                # Update the record to reflect the exclusion
-                self._dg.set_grid_element_value('Excluded?', reci, True)
+        self._on_unit_group_selection(self._lb_ugrps.curselection())
 
         # Put the cursor back to normal.
         self.winfo_toplevel().config(cursor='')
@@ -112,9 +151,8 @@ class UoMExplorerViewManager(tkViewManager):
                     if record_index > -1 and field_name == 'Excluded?':
                         # The update is for a record element and not for a field header element, and for the 'Excluded?' field, and is thus a value change.
                         modified_value = self._dg.get_grid_element_value(field_name, record_index)
-                        modified_groupid = self._dg.get_grid_element_value('Unit Group ID', record_index)
                         modified_unitid = self._dg.get_grid_element_value('Unit ID', record_index)
-                        self.getModel().update_excluded_units(modified_groupid, modified_unitid, modified_value)
+                        self.getModel().update_excluded_units(modified_unitid, modified_value)
 
         # Put the cursor back to normal.
         self.winfo_toplevel().config(cursor='')
