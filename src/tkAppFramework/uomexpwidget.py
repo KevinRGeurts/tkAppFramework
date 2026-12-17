@@ -22,21 +22,17 @@ import logging
 
 # library imports
 from tkAppFramework.tkdatagridwidget import tkDataGridWidget, FieldType, FieldConfiguration, DataGridUserAbilities 
-from tkAppFramework.uomsysadapter import UoMSysAdapter
 
 
 class UoMExplorerWidget(tkDataGridWidget):
     """
     Child of tkDataGridWidget for viewing the contents of a Units of Measurement (UoM) System in a grid format.
     """
-    def __init__(self, parent, uom_adapter=None, log_level = logging.INFO):
+    def __init__(self, parent, log_level = logging.INFO):
         """
         :parameter parent: tkinter widget that is the parent of this widget
-        :parameter uom_adapter: Units of Measurement System to be displayed in the widget, as UoMSysAdapter object
         :parameter log_level: The logging level to set for the logger, e.g., logging.DEBUG, logging.INFO, etc.
         """
-        assert(isinstance(uom_adapter, UoMSysAdapter))
-        self._uom2exp = uom_adapter
         # Build fields for the tkDataGridWidget
         field_configurations = [FieldConfiguration('Excluded?', FieldType.BOOL, 'editable', None, None, None, ''),
                                 FieldConfiguration('Unit ID', FieldType.TEXT, 'read_only', None, None, None, ''),
@@ -44,13 +40,13 @@ class UoMExplorerWidget(tkDataGridWidget):
         _user_abilities = DataGridUserAbilities(can_insert_field=False, can_delete_field=False, can_insert_record=False,
                                                can_delete_record=False)
         super().__init__(parent, title='UoM Data Grid', fields_config=field_configurations, num_records=0,
-                                    log_level = log_level, user_abilities=_user_abilities)
+                                    log_level = log_level, user_abilities=_user_abilities, default_column_width = 2.0)
 
-    def populate_data_grid(self, unit_group_id, excluded_list=[]):
+    def populate_data_grid(self, unit_info_list=[], excluded_list=[]):
         """
-        Populate the datagrid with information about the available unit ids for the specified unit group in the Units of Measurement (UoM) System.
-        :parameter unit_group_id: The unit group ID to populate the datagrid with, as Any
-            Note: (1) The unit_group_id must support str().
+        Populate the datagrid with information from unit_info_list, which is a list of tuples of the form (unitid, unitnames), where
+            (1) unitid is the unit ID of the unit and must support str()
+            (2) unitnames is a list of strings of the names of the unit
         :parameter excluded_list: A list of unit IDs that are excluded, as [Any]
         :return None:
         """
@@ -61,11 +57,11 @@ class UoMExplorerWidget(tkDataGridWidget):
         self._deleteAllRecords()
 
         reci = -1
-        for unitid in self._uom2exp.get_unit_ids_of_unit_group(unit_group_id):
+        for (unitid, unitnames) in unit_info_list:
             self._insertRecordAfter(reci)
             reci+= 1
             self.set_grid_element_value('Unit ID', reci, str(unitid))
-            self.set_grid_element_value('Unit Names', reci, ', '.join(self._uom2exp.get_unit_names_for_unit(unitid)))
+            self.set_grid_element_value('Unit Names', reci, ', '.join(unitnames))
             if unitid in excluded_list:
                 self.set_grid_element_value('Excluded?', reci, True)
 

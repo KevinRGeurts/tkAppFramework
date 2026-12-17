@@ -1378,6 +1378,10 @@ class FieldConfiguration:
     def fieldUnitGroup(self):
         return self._field_unit_group
 
+    @fieldUnitGroup.setter
+    def fieldUnitGroup(self, value):
+        self._field_unit_group = value
+
     @property
     def fieldUnitID(self):
         return self._field_unit_id
@@ -1466,7 +1470,8 @@ class tkDataGridWidget(Subject, Observer, ttk.Labelframe):
     """
     # TODO: Pass in row heights and collumn widths?
     def __init__(self, parent, title='Data Grid', fields_config=[], num_records=0, log_level = logging.INFO,
-                 uom_adapter = None, fields_are_cols = True, user_abilities = DataGridUserAbilities()) -> None:
+                 uom_adapter = None, fields_are_cols = True, user_abilities = DataGridUserAbilities(),
+                 default_row_height = 0.25, default_column_width = 1.0, grid_height = 4.0, grid_width = 5.0) -> None:
         """
         :parameter parent: tkinter widget that is the parent of this widget
         :parameter title: The text label of the Labelframe, as string
@@ -1478,6 +1483,10 @@ class tkDataGridWidget(Subject, Observer, ttk.Labelframe):
         :parameter fields_are_cols: True if the fields are the columns in the grid. False if the fields are the rows
                                     in the grid. As boolean.
         :parameter user_abilities: Controls abilities a user has using contextual menu, as DataGridUserAbilities object
+        :paremeter default_row_height: The default height of each row in the data grid, in inches, as float
+        :paremeter default_column_width: The default width of each column in the data grid, in inches, as float
+        :paremeter grid_height: The height of the data grid (canvas), in inches, as float
+        :paremeter grid_width: The width of the data grid (canvas), in inches, as float
         """
         Subject.__init__(self)
         Observer.__init__(self)
@@ -1526,8 +1535,10 @@ class tkDataGridWidget(Subject, Observer, ttk.Labelframe):
         self._wids = []
 
         # Canvas row height and column width, in inches.
-        self._row_h = 0.25 
-        self._col_w = 1.0
+        assert(isinstance(default_row_height, float) and default_row_height > 0)
+        self._row_h = default_row_height
+        assert(isinstance(default_column_width, float) and default_column_width > 0)
+        self._col_w = default_column_width
         # Element separator line width, in inches.
         self._sep_w = 1./32.
 
@@ -1538,7 +1549,7 @@ class tkDataGridWidget(Subject, Observer, ttk.Labelframe):
         scroll_height = f"{(self._num_records+1)*self._row_h + (self._num_records+2)*self._sep_w}i"
         num_fields = len(self._fields_config)
         scroll_width = f"{num_fields*self._col_w + (num_fields+1)*self._sep_w}i"
-        self._dg_canvas = tk.Canvas(self, width='5i', height='4i',
+        self._dg_canvas = tk.Canvas(self, width=f"{grid_width}i", height=f"{grid_height}i",
                                     scrollregion=('0i','0i',scroll_width,scroll_height), background='gray75')
         self._dg_canvas.grid(column=0, row=0, sticky='NWSE') # Grid-2
         self.columnconfigure(0, weight=1) # Grid-2

@@ -39,7 +39,8 @@ class Test_tkDataGridWidget(unittest.TestCase):
                                 FieldConfiguration('Default List Field',FieldType.LIST,'editable'),
                                 FieldConfiguration('Read Only Text Field',FieldType.TEXT,'read_only'),
                                 FieldConfiguration('Read Only Number Field',FieldType.NUMBER,'read_only', None, 'gid_length', 'uid_meter', 'm')]
-        self._dgw = tkDataGridWidget(self._root, fields_config=field_configurations, num_records=2, uom_adapter=self._uom)
+        self._dgw = tkDataGridWidget(self._root, fields_config=field_configurations, num_records=2, uom_adapter=self._uom,
+                                        default_column_width=2.0, default_row_height=0.3, grid_height=5.0, grid_width=6.0)
         self._dgw.grid()
         # Create another data grid widget, but for this one, the fields are rows
         self._dgw_fr = tkDataGridWidget(self._root, fields_config=field_configurations, num_records=2, fields_are_cols=False, uom_adapter=self._uom)
@@ -62,6 +63,8 @@ class Test_tkDataGridWidget(unittest.TestCase):
         self.assertEqual(self._dgw._fields_are_cols, True)
         self.assertTrue(isinstance(self._dgw._user_abilities, DataGridUserAbilities))
         self.assertEqual(self._dgw.uomAdapter, self._uom)
+        self.assertEqual(self._dgw._col_w, 2.0)
+        self.assertEqual(self._dgw._row_h, 0.3)
         self.assertIsNone(self._dgw._help_process)
         # tests method _draw_element_separator_lines()
         self.assertTrue(len(self._dgw.canvas.find_withtag('tag_element_separator_line')), 8)
