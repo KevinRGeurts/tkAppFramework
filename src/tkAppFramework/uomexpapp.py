@@ -30,18 +30,22 @@ from tkAppFramework.tkApp import AppAboutInfo, tkApp
 from tkAppFramework.uomexpmodel import UoMExplorerModel
 from tkAppFramework.uomexpviewmgr import UoMExplorerViewManager
 from tkAppFramework.standard_uom_sys_adapter import StandardUoMSysAdapter
+from tkAppFramework.uomsysadapter import UoMSysAdapter
 
 
 class UoMExplorerApp(tkApp):
     """
     Class represents a Units of Measurement (UoM) System viewer application built using tkinter, leveraging tkApp framework.
     """
-    def __init__(self, parent, log_level = logging.INFO) -> None:
+    def __init__(self, parent, uom_sys = StandardUoMSysAdapter(), log_level = logging.INFO) -> None:
         """
         :parameter parent: The top-level tkinter widget, typically the return value from tkinter.Tk()
+        :parameter uom_sys: The Units of Measurement system adapter to use/view, as UoMSysAdapter object
         :param log_level: The logging level to set for the logger, e.g., logging.DEBUG, logging.INFO, etc.
         """
-        help_file_path = sysconfig.get_path('data') + '\\Help\\tkAppFramework\\UoMExplorerApp_HelpFile.md'
+        assert(isinstance(uom_sys, UoMSysAdapter))
+        self._uom = uom_sys
+        help_file_path = sysconfig.get_path('data') + '\\Help\\tkAppFramework\\UoMExpApp_HelpFile.md'
         menu_dictionary = {'File':{'Open...':self.onFileOpen, 'Save':self.onFileSave, 'Save As...':self.onFileSaveAs, 'Exit':self.onFileExit}, \
                            'Help':{'View Help...':self.onViewHelp,'About...':self.onHelpAbout}}
         info = AppAboutInfo(name='Units of Measurement Explorer', version='1.0.0', copyright='2026', author='Kevin R. Geurts',
@@ -67,8 +71,7 @@ class UoMExplorerApp(tkApp):
         Factory method to create the model for the app.
         :return: The model for the app, UoMExplorerModel object
         """
-        stnd_uom = StandardUoMSysAdapter()
-        return UoMExplorerModel(stnd_uom)
+        return UoMExplorerModel(self._uom)
 
     def _setup_logging(self, log_level=logging.INFO):
         """

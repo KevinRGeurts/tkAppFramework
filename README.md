@@ -497,7 +497,8 @@ sense for them to be able to delete a record.
 
 ```
 dgw = tkDataGridWidget(parent, title='Data Grid', fields_config=[], num_records=0, log_level = logging.INFO,
-                       uom_adapter = None, fields_are_cols = True, user_abilities = DataGridUserAbilities())
+                       uom_adapter = None, fields_are_cols = True, user_abilities = DataGridUserAbilities(),
+                       default_row_height = 0.25, default_column_width = 1.0, grid_height = 4.0, grid_width = 5.0)
 ```
         
 - parent: tkinter widget that is the parent of this widget, typically a tkViewManager child class instance
@@ -508,6 +509,10 @@ dgw = tkDataGridWidget(parent, title='Data Grid', fields_config=[], num_records=
 - uom_adapter: The Units of Measure System Adapter to be used by the data grid, as UoMSysAdapter object or None
 - fields_are_cols: True if the fields are the columns in the grid. False if the fields are the rows in the grid.
 - user_abilities: Controls abilities a user has using contextual menu, as DataGridUserAbilities object
+- default_row_height: The default height of each row in the data grid, in inches, as float
+- default_column_width: The default width of each column in the data grid, in inches, as float
+- grid_height: The height of the data grid (canvas), in inches, as float
+- grid_width: The width of the data grid (canvas), in inches, as float
 
 A logger named 'tkDataGridWidget_logger' is created and configured.
 It logs to stderr through a stream handler. Default logging level is logging.INFO.
