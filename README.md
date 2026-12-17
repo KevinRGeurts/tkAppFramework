@@ -13,7 +13,12 @@ tkAppFramework is a Python library that facilitates the creation of a GUI applic
 7.  a simulator application class (tkSimulatorApp) that can be used by any "simulator" (see requirements below) by implementing a SimulatorAdapter child class
 8.  a reusable tkXHTMLViewerWidget when can be embedded as a child widget of any tkViewManager child class, and used to display HTML formatted text
 9.  a reusable tkDataGridWidget that can be used to display data in a grid format, with the ability to edit the data in the grid, and to display graphs of the data in the grid
-10. a base modal dialog class (tkModalDialog) that can be used to create modal dialogs for any tkAppFramework application 
+10. a base modal dialog class (tkModalDialog) that can be used to create modal dialogs for any tkAppFramework application
+11. a base adapter class (UoMSysAdapter) that can be used to create adapters for any Units of Measurement system, and a standard implementation (StandardUoMSysAdapter) that provides access to the units-of-measurement package's UoM system.
+12. a Units of Measurement Explorer Application (UoMExplorerApp) that can be used to view a Units of Measurement system, convert values between units of measurement, and to create and update excluded units files.
+
+A UoMSysAdapter child (implementation) can be provided when initializing a tkDataGridWidget, so that fields in grid can be assinged units of measurement and unit conversions
+can be handled by the grid. UoMSysAdapter is also a standardized way for a tkApp to access a units of measurement system and unit conversions.
 
 ![Demo Application Example](./src/tkAppFramework/Documentation/demo_application.png)
 
@@ -27,7 +32,7 @@ tkAppFramework is a Python library that facilitates the creation of a GUI applic
 
 The `matplotlib` package is used by the `tkDataGridWidget` module, where it is used to display graphs of data in a data grid.
 The `markdown` and `justhtml` packages are used by the `HelpModel` class, which is the business logic for `tkHelpApp`.
-The `units-of-measurement` package is used by the `tkDataGridWidget` module for units of measurement services.
+The `units-of-measurement` package is used by the `tkDataGridWidget` class and the `UoMExplorerApp` class for units of measurement services.
 The `UserResponseCollector` package is used by `tkSimulatorApp` to receive input requests from the simulator.
 
 ## Credit where credit is due
@@ -430,6 +435,26 @@ Markdown files are converted to xhtml using the `markdown` package. HTML and con
 
 The path to the help content file is specified in the `help_file` field of the `AppAboutInfo` named tuple passed into `tkApp.__init__(...)`
 method as the `app_info` parameter.
+
+## UoMExplorerApp
+
+The tkAppFramework package includes a Units of Measurement Explorer Application (UoMExplorerApp) that can be used to view a Units of Measurement system, 
+convert values between units of measurement, and to create and update excluded units files. To learn more about the capabilities of this application,
+launch the application and select Help | View Help... from the menu bar.
+
+![UoM Explorer Application Example](./src/tkAppFramework/Documentation/uom_explorer_application.png)
+
+### Usage
+
+```
+import tkinter as tk
+from tkAppFramework.uomexpapp import UoMExplorerApp  
+from tkAppFramework.standard_uom_sys_adapter import StandardUoMSysAdapter
+
+root = tk.Tk()
+app = UoMExplorerApp(root, StandardUoMSysAdapter())
+app.mainloop()
+```
 
 ## tkDataGridWidget
 
